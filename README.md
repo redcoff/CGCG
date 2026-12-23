@@ -20,7 +20,7 @@ Controls: `W` `A` `S` `D` turn the camera around the fire.
 
 ## Building
 
-**Linux or macOS** (CMake; needs GLFW and GLEW, on Debian/Ubuntu `libglfw3-dev libglew-dev`):
+**Linux** (CMake; needs GLFW and GLEW, on Debian/Ubuntu `libglfw3-dev libglew-dev`):
 
 ```bash
 cmake -S ParticleSystem -B build && cmake --build build
