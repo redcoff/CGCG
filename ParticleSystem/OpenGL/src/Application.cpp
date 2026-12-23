@@ -2,20 +2,23 @@
 #include <GLFW/glfw3.h>
 #include <gtc/type_ptr.hpp>
 
+#include <algorithm>
 #include <cstdlib>
 #include <fstream>
 
 #include "Camera.h"
 #include "ParticleSystem.h"
+#include "Random.h"
 #include "Utils.h"
 
 GLFWwindow* window;
 static Camera camera;
 int mViewProjUniform;
+int viewportHeightUniform;
 
 bool createWindow()
 {
-    window = glfwCreateWindow(640, 480, "Particle system", NULL, NULL);
+    window = glfwCreateWindow(800, 600, "Particle fire", NULL, NULL);
 
     if (!window)
     {
@@ -54,9 +57,16 @@ bool initializeOpenGL()
 void draw()
 {
     /* Render here */
+    int width, height;
+    glfwGetFramebufferSize(window, &width, &height);
+    // Keep the 4:3 picture centred when the window is resized
+    const int viewHeight = std::min(height, width * 3 / 4);
+    const int viewWidth = viewHeight * 4 / 3;
+    glViewport((width - viewWidth) / 2, (height - viewHeight) / 2, viewWidth, viewHeight);
     glClear(GL_COLOR_BUFFER_BIT);
 
     glUniformMatrix4fv(mViewProjUniform, 1, GL_FALSE, glm::value_ptr(camera.GetViewProjection()));
+    glUniform1f(viewportHeightUniform, (float)viewHeight);
 
     ParticleSystem::Draw();
 
@@ -101,7 +111,8 @@ void loop()
         double dt = time - prevTime;
         prevTime = time;
 
-        update(dt);
+        // A long pause, such as dragging the window, should not make the fire jump
+        update(std::min(dt, 0.05));
         draw();
     }
 }
@@ -117,9 +128,23 @@ int main(void)
     glUseProgram(shader);
 
     mViewProjUniform = glGetUniformLocation(shader, "mViewProj");
-    glPointSize(8.f);
+    viewportHeightUniform = glGetUniformLocation(shader, "viewportHeight");
 
-    ParticleSystem::Emit();
+    glClearColor(0.02f, 0.015f, 0.02f, 1.f);
+
+    // The vertex shader sets the point size, the fragment shader draws inside the point
+    glEnable(GL_PROGRAM_POINT_SIZE);
+    glEnable(GL_POINT_SPRITE);
+
+    // Additive blending: overlapping flames get brighter and need no sorting
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_ONE, GL_ONE);
+
+    Random::Init();
+    // Start with a burning fire instead of an empty screen
+    for (int i = 0; i < 120; i++)
+        ParticleSystem::Update(1. / 60.);
+
     loop();
 
     glDeleteProgram(shader);
