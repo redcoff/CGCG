@@ -14,9 +14,8 @@ static Camera camera;
 int mViewProjUniform;
 
 bool createWindow()
-
 {
-    window = glfwCreateWindow(640, 480, "Hello World", NULL, NULL);
+    window = glfwCreateWindow(640, 480, "Particle system", NULL, NULL);
 
     if (!window)
     {
@@ -25,6 +24,7 @@ bool createWindow()
     }
 
     glfwMakeContextCurrent(window);
+    glfwSwapInterval(1);
     return true;
 }
 
@@ -58,9 +58,7 @@ void draw()
 
     glUniformMatrix4fv(mViewProjUniform, 1, GL_FALSE, glm::value_ptr(camera.GetViewProjection()));
 
-    ParticleSystem::Draw(glm::identity<glm::mat4>());
-    //glDrawArrays(GL_TRIANGLES, 0, 3);
-
+    ParticleSystem::Draw();
 
     /* Swap front and back buffers */
     glfwSwapBuffers(window);
@@ -71,21 +69,24 @@ void draw()
 
 void update(double deltaTime)
 {
+    // radians per second, so the speed does not depend on the frame rate
+    const float rotation = 1.5f * (float)deltaTime;
+
     if (glfwGetKey(window, GLFW_KEY_W))
     {
-        camera.Rotate(0.f, .005f);
+        camera.Rotate(0.f, rotation);
     }
 	if (glfwGetKey(window, GLFW_KEY_S))
     {
-        camera.Rotate(0.f, -.005f);
+        camera.Rotate(0.f, -rotation);
     }
     if (glfwGetKey(window, GLFW_KEY_A))
     {
-        camera.Rotate(.005f, 0.f);
+        camera.Rotate(rotation, 0.f);
     }
     if (glfwGetKey(window, GLFW_KEY_D))
     {
-        camera.Rotate(-.005f, 0.f);
+        camera.Rotate(-rotation, 0.f);
     }
 
     ParticleSystem::Update(deltaTime);
@@ -93,7 +94,7 @@ void update(double deltaTime)
 
 void loop()
 {
-    static double prevTime = 0.0;
+    double prevTime = glfwGetTime();
     while (!glfwWindowShouldClose(window))
     {
         double time = glfwGetTime();
@@ -108,25 +109,8 @@ void loop()
 
 int main(void)
 {
-    initializeOpenGL();
-
-    /*
-    float positions[] = {
-        -0.5f, -0.5, 0.f, 1.f, 1.f, 0.f,
-        0.0f, 0.5f, 0.f, 1.f, 1.f, 0.f,
-        0.5f, -0.5f, 0.f, 0.f, 0.f, 1.f
-    };
- 
-    GLuint buffer = 0;
-    glGenBuffers(1, &buffer);
-    glBindBuffer(GL_ARRAY_BUFFER, buffer);
-    glBufferData(GL_ARRAY_BUFFER, 18 * sizeof(float), positions, GL_STATIC_DRAW);
-     
-    glEnableVertexAttribArray(0);
-    glEnableVertexAttribArray(1);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 6, 0);
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 6, (void*) (sizeof(float) * 3));
-*/
+    if (!initializeOpenGL())
+        return EXIT_FAILURE;
 
     Utils::ShaderProgramSource source = Utils::ParseShader("res/shaders/Basic.shader");
 	unsigned int shader = Utils::CreateShader(source.VertexSource, source.FragmentSource);

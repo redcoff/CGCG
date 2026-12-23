@@ -21,13 +21,13 @@ class ParticleSystem
 {
 private:
 	static std::vector<Particle> particles;
-	static size_t pidx;
 	static GLuint buffer;
+	static GLuint vertexArray;
 
 public:
 	static void Emit();
 	static void Update(double);
-	static void Draw(glm::mat4);
+	static void Draw();
 };
 
 

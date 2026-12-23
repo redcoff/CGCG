@@ -1,4 +1,6 @@
 #pragma once
+#include <cstdint>
+#include <limits>
 #include <random>
 
 class Random
@@ -17,7 +19,7 @@ public:
 
 private:
 	static std::mt19937 s_RandomEngine;
-	static std::uniform_int_distribution<std::mt19937::result_type> s_Distribution;
+	static std::uniform_int_distribution<uint32_t> s_Distribution;
 
 };
 
